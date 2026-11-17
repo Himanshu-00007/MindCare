@@ -60,12 +60,7 @@ const AboutSection = () => {
             >
               <CardContent className="flex h-full flex-col p-7 sm:p-8 lg:p-9">
                 <div className="mb-10 flex items-start justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#edf3ed] text-[#47765b] transition-colors duration-300 group-hover:bg-[#dfece1]">
-                    <feature.icon
-                      className="h-6 w-6"
-                      strokeWidth={1.7}
-                    />
-                  </div>
+                  
 
                   <span className="text-sm font-medium tracking-wide text-[#a3aaa1]">
                     0{index + 1}
