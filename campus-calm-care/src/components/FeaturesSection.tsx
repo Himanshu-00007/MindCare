@@ -70,9 +70,7 @@ const FeaturesSection = () => {
                   key={feature.title}
                   className="group flex gap-4 border-t border-[#e3e5dc] py-5 sm:gap-5 sm:py-6"
                 >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#e9eee5] text-[#4d7054]">
-                    <Icon size={21} strokeWidth={1.7} />
-                  </div>
+                  
 
                   <div className="min-w-0 flex-1">
                     <div className="mb-2 flex items-baseline justify-between gap-3">
