@@ -4,10 +4,11 @@ import { verifyJWT } from "../middlewares/studentAuth.js";
 
 const router = Router();
 
-// 🧑‍🎓 Student chat with AI (JWT protected)
-router.post("/chat", verifyJWT, studentChat);
-
-// ✅ History route now uses JWT, no need for :id param
-router.get("/history", verifyJWT, getChatHistory);
+router.post(
+  "/session",
+  verifyJWT,
+  express.text({ type: "application/sdp" }),
+  createVoiceSession
+);
 
 export default router;
