@@ -58,11 +58,8 @@ export const createVoiceSession = async (req, res) => {
 
       Safety:
       
-      - Take self-harm and suicidal thoughts seriously.
       - Gently ask questions to understand the underlying issues
         and emotional struggles of the student.
-      - Identify possible triggers and try to understand what
-        is causing the student distress.
       - Once immediate safety is addressed, gently try to divert
         the student's attention through positive activities.
       - Offer simple interactive games such as riddles, word
