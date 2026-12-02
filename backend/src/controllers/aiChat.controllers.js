@@ -1,11 +1,6 @@
 
-import { OpenAI } from "openai";
 import { createHash } from "crypto";
 import Student from "../models/student.model.js";
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
 
 export const createVoiceSession = async (req, res) => {
   try {
@@ -21,7 +16,17 @@ export const createVoiceSession = async (req, res) => {
       });
     }
 
-    // 2. Counselling instructions
+    // 2. Check SDP received from frontend
+    console.log("SDP type:", typeof req.body);
+    console.log("SDP length:", req.body?.length);
+
+    if (typeof req.body !== "string" || !req.body.trim()) {
+      return res.status(400).json({
+        message: "SDP offer is missing",
+      });
+    }
+
+    // 3. Counselling instructions
     const instructions = `
       You are MindCare AI, a compassionate voice-based
       mental wellness assistant for college students.
@@ -69,11 +74,10 @@ export const createVoiceSession = async (req, res) => {
       what they would like to talk about.
     `;
 
-    // 3. Configure Realtime session
+    // 4. Configure Realtime session
     const sessionConfig = {
       type: "realtime",
       model: "gpt-realtime-2.1",
-
       instructions,
 
       audio: {
@@ -92,31 +96,31 @@ export const createVoiceSession = async (req, res) => {
       },
     };
 
-    // 4. Prepare SDP request
+    // 5. Create multipart form
     const formData = new FormData();
 
-    formData.set(
-      "sdp",
-      new Blob([req.body], {
-        type: "application/sdp",
-      }),
-      "offer.sdp"
-    );
+    formData.set("sdp", req.body);
 
     formData.set(
       "session",
-      new Blob([JSON.stringify(sessionConfig)], {
-        type: "application/json",
-      }),
-      "session.json"
+      JSON.stringify(sessionConfig)
     );
 
-    // 5. Privacy-preserving student identifier
+    // 6. Privacy-preserving student identifier
     const safetyId = createHash("sha256")
       .update(String(student._id))
       .digest("hex");
 
-    // 6. Connect to OpenAI Realtime API
+    // 7. Check API key
+    if (!process.env.OPENAI_API_KEY) {
+      console.error("OPENAI_API_KEY is missing");
+
+      return res.status(500).json({
+        message: "OpenAI API key is not configured",
+      });
+    }
+
+    // 8. Connect to OpenAI Realtime API
     const response = await fetch(
       "https://api.openai.com/v1/realtime/calls",
       {
@@ -133,15 +137,18 @@ export const createVoiceSession = async (req, res) => {
 
     const sdpAnswer = await response.text();
 
+    // 9. Handle OpenAI errors
     if (!response.ok) {
-      console.error("Realtime API error:", sdpAnswer);
+      console.error("OpenAI Realtime API error:");
+      console.error("Status:", response.status);
+      console.error("Response:", sdpAnswer);
 
-      return res.status(response.status).json({
+      return res.status(502).json({
         message: "Unable to create voice session",
       });
     }
 
-    // 7. Return SDP answer to frontend
+    // 10. Send SDP answer to frontend
     return res
       .status(200)
       .type("application/sdp")
