@@ -254,7 +254,7 @@ const StudentChatPage: React.FC = () => {
       setVoiceStatus("Connecting to AI voice service...");
 
       const response = await axios.post(
-        `${API_URL}/api/v1/voice-counsellor/session`,
+        `${API_URL}/api/v1/chatbot/session`,
         peer.localDescription?.sdp,
         {
           headers: {
